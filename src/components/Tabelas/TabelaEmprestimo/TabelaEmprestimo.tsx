@@ -7,6 +7,7 @@ import { Column } from 'primereact/column'; // Componente de coluna da tabela
 
 // Importa o serviço responsável pelas requisições relacionadas a empréstimos
 import EmprestimoRequests from '../../../fetch/EmprestimoRequests'; // Importa a classe responsável pelas requisições dos empréstimos
+import { APP_ROUTES } from '../../../appConfig'; // Importa as rotas da aplicação
 
 // Importa o arquivo CSS com estilos específicos para este componente
 import estilo from './TabelaEmprestimo.module.css'; // Importa os estilos específicos para este componente
@@ -32,10 +33,34 @@ function TabelaEmprestimo(): JSX.Element {
         fetchEmprestimos(); // Executa a função de busca
     }, []); // Array vazio indica que esse efeito será executado apenas uma vez (componenteDidMount)
 
+    const deletar = async (emprestimo: EmprestimoDTO) => {
+        const confirmar = window.confirm(`Tem certeza que deseja deletar o empréstimo ${emprestimo.idEmprestimo}, 
+            aluno:${emprestimo.aluno.nome}, 
+            livro:${emprestimo.livro.titulo}?`);
+        
+        if (confirmar && typeof emprestimo.idEmprestimo === 'number') {
+            const removido = await EmprestimoRequests.removerEmprestimo(emprestimo.idEmprestimo);
+            if (removido) {
+                window.location.reload();
+            } else {
+                alert('usuário decidiu não remover o empréstimo');
+           }
+        } else if (confirmar) {
+            alert('ID do empréstimo inválido para remoção');
+        }
+    }
+
     return (
         <main>
             {/* Título da tabela com classe personalizada */}
             <h1 className={estilo['header-tabela-emprestimo']}>Lista de Empréstimos</h1>
+
+             <a
+                href={APP_ROUTES.ROUTE_CADASTRO_EMPRESTIMO}
+                className={estilo['anc-pag-cadastro']}
+            >
+                CADASTRAR EMPRÉSTIMO
+            </a>
 
             {/* Componente DataTable: renderiza a tabela com os dados dos empréstimos */}
             <DataTable
@@ -84,6 +109,22 @@ function TabelaEmprestimo(): JSX.Element {
 
                 {/* Coluna com o status do empréstimo (ex: "pendente", "devolvido") */}
                 <Column field="statusEmprestimo" header="Status do empréstimo" headerStyle={{ backgroundColor: 'var(--cor-primaria)', color: 'var(--font-color)'}} style={{ width: '15%', color: 'var(--font-color)' }} />
+
+                <Column
+                    field="idEmprestimo"
+                    header="Ação"
+                    headerStyle={{ backgroundColor: 'var(--cor-primaria)', color: 'var(--font-color)' }}
+                    style={{ width: '15%', color: 'var(--font-color)' }}
+                    body={(rowdata) => (
+                        <>
+                        <button
+                            style={{width: '100%'}}
+                            onClick={() => deletar(rowdata)}
+                        >Deletar</button>
+                        </>
+                    )}
+                
+                />
             </DataTable>
         </main>
     );

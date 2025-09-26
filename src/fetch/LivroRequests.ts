@@ -82,6 +82,28 @@ class LivroRequests {
             return false;
         }
     }
+
+        async removerLivro(idLivro: number): Promise<boolean> {
+        const token = localStorage.getItem('token');
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeRemoveLivro}/${idLivro}`, {
+                method: 'PUT',
+                headers: {
+                    'content-type': 'application/json',
+                    'x-access-token': `${token}`
+                }
+            });
+            
+            if (!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com o servidor.');
+            }
+            return true;
+        
+        } catch (error) {
+            console.error(`Erro ao fazer solicitação. ${error}`);
+            return false;
+        }
+    }
 }
 
 // Exporta a classe já com um objeto instanciado para ser usado diretamente

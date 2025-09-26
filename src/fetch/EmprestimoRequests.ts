@@ -59,6 +59,53 @@ class EmprestimoRequests {
             return null;
         }
     }
+    
+    async enviarFormularioEmprestimo(formData: object): Promise<boolean> {
+        const token = localStorage.getItem("token"); 
+        try {
+           const respostaAPI = await fetch(`${this.serverURL}${this.routeCadastraEmprestimo}`, 
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-access-token': `${token}`
+                },
+                body: JSON.stringify(formData)
+            }
+           );
+
+           if (!respostaAPI.ok) {
+            throw new Error("Erro ao fazer a requisição com o servidor.")
+           }
+
+           return true;
+        } catch (error) {
+            console.error(`Erro ao enviar o formulário: ${error}`);
+            return false;
+        }
+    }
+
+    async removerEmprestimo(idEmprestimo: number): Promise<boolean> {
+        const token = localStorage.getItem('token');
+        try {
+            const respostaAPI = await fetch(`${this.serverURL}${this.routeRemoveEmprestimo}/${idEmprestimo}`, {
+                method: 'PUT',
+                headers: {
+                    'content-type': 'application/json',
+                    'x-access-token': `${token}`
+                }
+            });
+            
+            if (!respostaAPI.ok) {
+                throw new Error('Erro ao fazer requisição com o servidor.');
+            }
+            return true;
+        
+        } catch (error) {
+            console.error(`Erro ao fazer solicitação. ${error}`);
+            return false;
+        }
+    }
 }
 
 // Exporta a classe já instanciada, pronta para ser utilizada em outras partes do sistema

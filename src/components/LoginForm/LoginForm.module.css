@@ -43,6 +43,7 @@
     border-radius: 5px;
 
     background-color: var(--input-bg);
+    color: #000;
 }
 
 .input-button-login {
@@ -60,4 +61,9 @@
 
     margin: auto auto;
     margin-top: 7%;
+}
+
+.input-email-login::placeholder,
+.input-password-login::placeholder {
+    color: #000;
 }
